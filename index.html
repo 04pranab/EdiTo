@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>EdiTO — lyric video editor</title>
+<meta name="claude:search" content="EdiTO is a browser-based video editor for lyric videos. A multi-track timeline holds backgrounds, overlays, paper-cut cutouts, text boxes, lyrics and audio; an inspector edits the selected item, and automatic tools cut backgrounds at song sections, match colours to the artwork and time lyrics. It exports MP4 in the browser. Similar to a lightweight Premiere or CapCut for lyric videos.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amita:wght@400;700&family=Sahitya:wght@400;700&family=Laila:wght@400;500;700&family=Eczar:wght@400;700&family=Khand:wght@400;500;700&family=Teko:wght@400;500;700&family=Dancing+Script:wght@400;700&family=Abril+Fatface&family=Oswald:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi:ital@0;1&family=Noto+Serif+Devanagari:wght@400;700&family=Noto+Sans+Devanagari:wght@400;700&family=Hind:wght@400;600&family=Yatra+One&family=Rozha+One&family=Kalam:wght@400;700&family=Cinzel:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@400;700&family=Montserrat:wght@400;700&family=Bebas+Neue&family=Pacifico&family=Lobster&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo">E</span><span>Edi<b>TO</b></span><small>lyric video editor</small></div>
+  <div class="grp"><button id="b-new" title="Start an empty project">New</button><button id="b-load">Open</button><button id="b-save">Save</button></div>
+  <div class="grp"><button id="b-undo" title="Undo (Ctrl+Z)" disabled>↶</button><button id="b-redo" title="Redo (Ctrl+Shift+Z)" disabled>↷</button></div>
+  <div class="grp"><button id="b-auto" class="magic" title="Does every automatic step that has the material it needs">✨ Auto-produce</button><button id="b-help" title="Keyboard shortcuts">?</button></div>
+  <span class="sp"></span>
+  <span id="savestat" class="mut"></span>
+  <button class="pri" id="b-export-go">Export MP4 ▸</button>
+</header>
+<main class="ws" id="ws">
+  <aside class="panel" id="left"><div class="pane on" id="itemspane"></div></aside>
+  <section class="center">
+    <div id="pvbox"><div id="pvwrap"><canvas id="pv" width="960" height="540"></canvas><div id="pvhint"></div><div id="dropmenu"></div></div></div>
+    <div class="trans">
+      <button id="b-start" title="Go to start (Home)">⏮</button><button id="b-play" class="pri" style="min-width:92px" title="Play / pause (Space)">▶ Play</button>
+      <span id="tm">0:00.00 / 0:00.00</span><input id="seek" type="range" min="0" max="60" step="0.01" value="0">
+      <select id="rate" style="width:auto" title="Playback speed"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option></select>
+      <label class="chk" title="Shows safe-area / thirds guides in the preview only"><input type="checkbox" id="b-grid"> Grid</label>
+    </div>
+    <div id="tapbox"><button class="pri" id="b-tap" style="font-size:17px;padding:12px 26px">TAP = line starts</button><div id="tapnext"></div><button id="b-tapend" title="Key: E">Mark end (E)</button><button id="b-tapback" title="Key: Backspace">↶ Back</button><button id="b-tapstop">Done</button></div>
+  </section>
+  <aside class="panel" id="right"><div class="tabs" id="tabs"></div><div id="panes"></div></aside>
+</main>
+<section id="tlwrap">
+  <div id="tlresize" title="Drag to resize the timeline"></div>
+  <div class="tlbar">
+    <button id="t-split" title="Split the selected clip at the playhead (S)">✂ Split</button><button id="t-dup" title="Duplicate (Ctrl+D)">⧉ Duplicate</button><button id="t-del" title="Delete (Del)">🗑 Delete</button><button id="t-mark" title="Add a marker at the playhead (M)">⚑ Marker</button>
+    <span class="vr"></span>
+    <label class="chk"><input type="checkbox" id="snap" checked> Snap</label>
+    <label class="chk" title="Also snap to detected beats / onsets and song sections"><input type="checkbox" id="snapbeat" checked> to beats</label>
+    <label class="chk" title="Moving a lyric line moves all later lines"><input type="checkbox" id="ripple" checked> Ripple lyrics</label>
+    <span class="vr"></span>
+    <label class="chk">Zoom <input id="zoom" type="range" min="4" max="260" step="1" value="40"></label><button id="b-fit">Fit</button>
+    <span id="tlstat" class="mut"></span>
+  </div>
+  <div class="tl"><canvas id="tlc"></canvas><div id="tlscroll"><div id="tlspacer"></div></div></div>
+</section>
+<div id="busy"><div id="busytxt">Working…</div><div class="prog" style="width:min(360px,80vw)"><i id="busybar"></i></div></div>
+<div id="toast"></div>
+<div id="help" class="modal"><div class="card"><h3>Keyboard shortcuts</h3><table>
+<tr><td>Space</td><td>Play / pause</td></tr><tr><td>← / →</td><td>Step one frame (Shift = 1 second)</td></tr><tr><td>Home / End</td><td>Jump to start / end</td></tr>
+<tr><td>S</td><td>Split the selected clip at the playhead</td></tr><tr><td>Delete</td><td>Delete the selected clip (lyric line: clear its timing)</td></tr>
+<tr><td>Ctrl+D</td><td>Duplicate</td></tr><tr><td>Ctrl+Z / Ctrl+Shift+Z</td><td>Undo / redo</td></tr><tr><td>M</td><td>Add marker</td></tr>
+<tr><td>Alt + arrows</td><td>Nudge the selected item (Shift = bigger)</td></tr><tr><td>Mouse wheel on item</td><td>Resize · Shift+wheel rotates</td></tr>
+<tr><td>Ctrl+wheel (timeline)</td><td>Zoom · Shift+wheel scrolls sideways · hold Alt to disable snapping</td></tr>
+<tr><td>Double-click a text box</td><td>Edit its words</td></tr></table><button class="pri" id="help-x">Close</button></div></div>
+<input type="file" id="f-any" style="display:none">
+<audio id="aud" preload="auto"></audio>
+<script src="js/vendor/mp4-muxer.js"></script>
+<script src="js/render.js"></script>
+<script src="js/particles.js"></script>
+<script src="js/eq.js"></script>
+
+<script src="js/audio.js"></script>
+<script src="js/export.js"></script>
+<script src="js/auto.js"></script>
+<script src="js/core.js"></script>
+<script src="js/lyricpos.js"></script>
+<script src="js/smart.js"></script>
+<script src="js/history.js"></script>
+<script src="js/panels.js"></script>
+<script src="js/items.js"></script>
+<script src="js/stage.js"></script>
+<script src="js/timeline.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
