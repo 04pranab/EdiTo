@@ -15,7 +15,7 @@ Drop in your artwork, audio and lyrics, let EdiTO time and style them automatica
 ![Runs offline](https://img.shields.io/badge/runs-100%25%20in%20the%20browser-success)
 ![Browsers](https://img.shields.io/badge/browsers-Chrome%20%7C%20Edge%20(recommended)-4285F4?logo=googlechrome&logoColor=white)
 ![Hindi / Devanagari](https://img.shields.io/badge/text-Hindi%20%26%20Latin%20grapheme--aware-purple)
-![License](https://img.shields.io/badge/license-choose%20one-lightgrey)
+![License](https://img.shields.io/badge/CreativeCommon%20one-lightgrey)
 
 </div>
 
